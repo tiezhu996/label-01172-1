@@ -31,13 +31,15 @@ struct GameConfig {
     // 侧边栏位置
     int sidebarX = 350;
     int previewY = 100;
-    int scoreY = 280;
-    int levelY = 380;
-    int linesY = 480;
+    int scoreY = 380;
+    int levelY = 480;
+    int linesY = 580;
     
     // 预览区
-    int previewSize = 120;
-    int previewCellSize = 25;
+    int previewWidth = 120;
+    int previewHeight = 240;
+    int previewCellSize = 22;
+    int previewSpacing = 20;
     
     // 难度相关配置
     Difficulty difficulty = Difficulty::Normal;

@@ -330,56 +330,71 @@ void Renderer::renderGhostPiece(const Tetromino& piece, const Board& board) {
     }
 }
 
-void Renderer::renderPreview(const Tetromino& nextPiece) {
+void Renderer::renderPreview(const Tetromino& nextPiece, const Tetromino& secondNextPiece) {
     const auto& cfg = CONFIG;
     
     // 标题
-    renderTextShadow("NEXT", cfg.sidebarX + cfg.previewSize / 2, cfg.previewY - 25,
+    renderTextShadow("NEXT", cfg.sidebarX + cfg.previewWidth / 2, cfg.previewY - 25,
                      COLOR_TEXT, true, 16);
     
     // 预览区背景
     drawRectWithBorder(cfg.sidebarX - 2, cfg.previewY - 2,
-                       cfg.previewSize + 4, cfg.previewSize + 4,
+                       cfg.previewWidth + 4, cfg.previewHeight + 4,
                        COLOR_BOARD_BG, COLOR_BORDER, 2);
     
-    // 渲染下一个方块
-    int offsetX = cfg.sidebarX + (cfg.previewSize - 4 * cfg.previewCellSize) / 2;
-    int offsetY = cfg.previewY + (cfg.previewSize - 4 * cfg.previewCellSize) / 2;
+    // 计算单个预览方块区域的高度
+    int singlePreviewHeight = (cfg.previewHeight - cfg.previewSpacing) / 2;
     
-    renderTetromino(nextPiece, offsetX, offsetY, cfg.previewCellSize);
+    // 渲染第一个预览方块（下一个）
+    int offsetX1 = cfg.sidebarX + (cfg.previewWidth - 4 * cfg.previewCellSize) / 2;
+    int offsetY1 = cfg.previewY + (singlePreviewHeight - 4 * cfg.previewCellSize) / 2;
+    renderTetromino(nextPiece, offsetX1, offsetY1, cfg.previewCellSize);
+    
+    // 渲染分隔线
+    int separatorY = cfg.previewY + singlePreviewHeight + cfg.previewSpacing / 2;
+    SDL_SetRenderDrawColor(renderer_, COLOR_BORDER.r, COLOR_BORDER.g, COLOR_BORDER.b, 80);
+    SDL_RenderDrawLine(renderer_, 
+                       cfg.sidebarX + 10, separatorY,
+                       cfg.sidebarX + cfg.previewWidth - 10, separatorY);
+    
+    // 渲染第二个预览方块（再下一个）
+    int offsetX2 = cfg.sidebarX + (cfg.previewWidth - 4 * cfg.previewCellSize) / 2;
+    int offsetY2 = cfg.previewY + singlePreviewHeight + cfg.previewSpacing + 
+                   (singlePreviewHeight - 4 * cfg.previewCellSize) / 2;
+    renderTetromino(secondNextPiece, offsetX2, offsetY2, cfg.previewCellSize);
 }
 
 void Renderer::renderUI(int score, int level, int lines, const char* difficultyName) {
     const auto& cfg = CONFIG;
     
     // 分数
-    renderTextShadow("SCORE", cfg.sidebarX + cfg.previewSize / 2, cfg.scoreY,
+    renderTextShadow("SCORE", cfg.sidebarX + cfg.previewWidth / 2, cfg.scoreY,
                      COLOR_TEXT_DIM, true, 14);
     char scoreStr[16];
     snprintf(scoreStr, sizeof(scoreStr), "%06d", score);
-    renderTextShadow(scoreStr, cfg.sidebarX + cfg.previewSize / 2, cfg.scoreY + 25,
+    renderTextShadow(scoreStr, cfg.sidebarX + cfg.previewWidth / 2, cfg.scoreY + 25,
                      COLOR_TEXT, true, 20);
     
     // 等级
-    renderTextShadow("LEVEL", cfg.sidebarX + cfg.previewSize / 2, cfg.levelY,
+    renderTextShadow("LEVEL", cfg.sidebarX + cfg.previewWidth / 2, cfg.levelY,
                      COLOR_TEXT_DIM, true, 14);
     char levelStr[8];
     snprintf(levelStr, sizeof(levelStr), "%02d", level);
-    renderTextShadow(levelStr, cfg.sidebarX + cfg.previewSize / 2, cfg.levelY + 25,
+    renderTextShadow(levelStr, cfg.sidebarX + cfg.previewWidth / 2, cfg.levelY + 25,
                      COLOR_TEXT, true, 20);
     
     // 消行数
-    renderTextShadow("LINES", cfg.sidebarX + cfg.previewSize / 2, cfg.linesY,
+    renderTextShadow("LINES", cfg.sidebarX + cfg.previewWidth / 2, cfg.linesY,
                      COLOR_TEXT_DIM, true, 14);
     char linesStr[8];
     snprintf(linesStr, sizeof(linesStr), "%03d", lines);
-    renderTextShadow(linesStr, cfg.sidebarX + cfg.previewSize / 2, cfg.linesY + 25,
+    renderTextShadow(linesStr, cfg.sidebarX + cfg.previewWidth / 2, cfg.linesY + 25,
                      COLOR_TEXT, true, 20);
     
     // 难度显示
-    renderTextShadow("DIFF", cfg.sidebarX + cfg.previewSize / 2, cfg.linesY + 70,
+    renderTextShadow("DIFF", cfg.sidebarX + cfg.previewWidth / 2, cfg.linesY + 70,
                      COLOR_TEXT_DIM, true, 12);
-    renderTextShadow(difficultyName, cfg.sidebarX + cfg.previewSize / 2, cfg.linesY + 90,
+    renderTextShadow(difficultyName, cfg.sidebarX + cfg.previewWidth / 2, cfg.linesY + 90,
                      {0, 245, 255, 255}, true, 14);
 }
 

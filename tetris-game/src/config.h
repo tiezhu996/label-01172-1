@@ -31,12 +31,13 @@ struct GameConfig {
     // 侧边栏位置
     int sidebarX = 350;
     int previewY = 100;
-    int scoreY = 280;
-    int levelY = 380;
-    int linesY = 480;
+    int scoreY = 360;
+    int levelY = 450;
+    int linesY = 540;
     
     // 预览区
-    int previewSize = 120;
+    int previewSize = 120;        // 预览框宽度
+    int previewHeight = 220;      // 预览框高度（可同时容纳两个方块）
     int previewCellSize = 25;
     
     // 难度相关配置

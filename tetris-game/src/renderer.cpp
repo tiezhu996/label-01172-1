@@ -330,23 +330,37 @@ void Renderer::renderGhostPiece(const Tetromino& piece, const Board& board) {
     }
 }
 
-void Renderer::renderPreview(const Tetromino& nextPiece) {
+void Renderer::renderPreview(const Tetromino& nextPiece, const Tetromino& nextPiece2) {
     const auto& cfg = CONFIG;
     
     // 标题
     renderTextShadow("NEXT", cfg.sidebarX + cfg.previewSize / 2, cfg.previewY - 25,
                      COLOR_TEXT, true, 16);
     
-    // 预览区背景
+    // 预览区背景（加高以容纳两个方块）
     drawRectWithBorder(cfg.sidebarX - 2, cfg.previewY - 2,
-                       cfg.previewSize + 4, cfg.previewSize + 4,
+                       cfg.previewSize + 4, cfg.previewHeight + 4,
                        COLOR_BOARD_BG, COLOR_BORDER, 2);
     
-    // 渲染下一个方块
-    int offsetX = cfg.sidebarX + (cfg.previewSize - 4 * cfg.previewCellSize) / 2;
-    int offsetY = cfg.previewY + (cfg.previewSize - 4 * cfg.previewCellSize) / 2;
+    // 上下两个等高的预览槽
+    int slotHeight = cfg.previewHeight / 2;
+    int pieceArea = 4 * cfg.previewCellSize;
+    int centerX = cfg.sidebarX + (cfg.previewSize - pieceArea) / 2;
     
-    renderTetromino(nextPiece, offsetX, offsetY, cfg.previewCellSize);
+    // 第一个（即将出场）方块
+    int slot1Y = cfg.previewY + (slotHeight - pieceArea) / 2;
+    renderTetromino(nextPiece, centerX, slot1Y, cfg.previewCellSize);
+    
+    // 槽位之间的分隔线，保持与边框一致的视觉风格
+    int dividerY = cfg.previewY + slotHeight;
+    SDL_SetRenderDrawColor(renderer_, COLOR_BORDER.r, COLOR_BORDER.g, COLOR_BORDER.b, 120);
+    SDL_RenderDrawLine(renderer_,
+        cfg.sidebarX + 4, dividerY,
+        cfg.sidebarX + cfg.previewSize - 4, dividerY);
+    
+    // 第二个方块
+    int slot2Y = cfg.previewY + slotHeight + (slotHeight - pieceArea) / 2;
+    renderTetromino(nextPiece2, centerX, slot2Y, cfg.previewCellSize);
 }
 
 void Renderer::renderUI(int score, int level, int lines, const char* difficultyName) {

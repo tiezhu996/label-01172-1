@@ -74,6 +74,7 @@ bool Game::init() {
     // 初始化游戏状态
     currentPiece_.randomize();
     nextPiece_.randomize();
+    secondNextPiece_.randomize();
     lastDropTime_ = SDL_GetTicks();
     lastTickTime_ = SDL_GetTicks();
     dropInterval_ = cfg.baseDropInterval;
@@ -296,7 +297,7 @@ void Game::render() {
     }
     
     // 渲染预览
-    renderer_.renderPreview(nextPiece_);
+    renderer_.renderPreview(nextPiece_, secondNextPiece_);
     
     // 渲染 UI
     renderer_.renderUI(score_, level_, linesCleared_, cfg.getDifficultyName());
@@ -337,7 +338,8 @@ bool Game::validateRotation() const {
 void Game::spawnNewPiece() {
     currentPiece_ = nextPiece_;
     currentPiece_.reset();
-    nextPiece_.randomize();
+    nextPiece_ = secondNextPiece_;
+    secondNextPiece_.randomize();
     
     // 检查是否可以放置新方块
     if (!board_.canPlace(currentPiece_, currentPiece_.getX(), currentPiece_.getY(), currentPiece_.getRotation())) {
@@ -494,6 +496,7 @@ void Game::restart() {
     board_.clear();
     currentPiece_.randomize();
     nextPiece_.randomize();
+    secondNextPiece_.randomize();
     score_ = 0;
     level_ = 1;
     linesCleared_ = 0;

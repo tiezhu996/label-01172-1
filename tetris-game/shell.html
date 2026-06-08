@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tetris - 俄罗斯方块</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Share Tech Mono', monospace;
+            background: linear-gradient(135deg, #0d0d1a 0%, #1a1a2e 50%, #16213e 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            overflow: hidden;
+        }
+        
+        /* 背景动画 */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(233, 69, 96, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(0, 245, 255, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .game-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3rem;
+            font-weight: 900;
+            background: linear-gradient(90deg, #e94560, #00f5ff, #ffd700, #e94560);
+            background-size: 300% 100%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradient-shift 3s ease infinite;
+            text-shadow: 0 0 30px rgba(233, 69, 96, 0.5);
+            letter-spacing: 0.3em;
+            margin-bottom: 10px;
+        }
+        
+        @keyframes gradient-shift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        .canvas-wrapper {
+            position: relative;
+            padding: 4px;
+            background: linear-gradient(45deg, #e94560, #00f5ff);
+            border-radius: 8px;
+            box-shadow: 
+                0 0 20px rgba(233, 69, 96, 0.4),
+                0 0 40px rgba(0, 245, 255, 0.2),
+                inset 0 0 60px rgba(0, 0, 0, 0.5);
+        }
+        
+        #canvas {
+            display: block;
+            border-radius: 4px;
+            background: #1a1a2e;
+        }
+        
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            max-width: 500px;
+            margin-top: 20px;
+        }
+        
+        .control-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(22, 33, 62, 0.8);
+            border: 1px solid rgba(233, 69, 96, 0.3);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+        
+        .control-item:hover {
+            border-color: #e94560;
+            box-shadow: 0 0 10px rgba(233, 69, 96, 0.3);
+        }
+        
+        .key {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 32px;
+            height: 28px;
+            padding: 0 8px;
+            background: linear-gradient(180deg, #3a3a5a 0%, #2a2a4a 100%);
+            border: 1px solid #4a4a6a;
+            border-radius: 4px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #00f5ff;
+            box-shadow: 0 2px 0 #1a1a2a;
+        }
+        
+        .action {
+            color: #a0a0a0;
+        }
+        
+        .loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+        
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(233, 69, 96, 0.2);
+            border-top-color: #e94560;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .loading-text {
+            font-size: 1.2rem;
+            color: #00f5ff;
+        }
+        
+        .footer {
+            margin-top: 30px;
+            font-size: 0.8rem;
+            color: #666;
+        }
+        
+        .footer a {
+            color: #e94560;
+            text-decoration: none;
+        }
+        
+        /* 移动端适配 */
+        @media (max-width: 600px) {
+            .title {
+                font-size: 2rem;
+                letter-spacing: 0.2em;
+            }
+            
+            #canvas {
+                max-width: 100%;
+                height: auto;
+            }
+            
+            .controls {
+                gap: 8px;
+            }
+            
+            .control-item {
+                padding: 6px 10px;
+                font-size: 0.8rem;
+            }
+        }
+        
+        /* 隐藏 Emscripten 默认输出 */
+        .emscripten { display: none; }
+        #output { display: none; }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1 class="title">TETRIS</h1>
+        
+        <div class="canvas-wrapper">
+            <canvas id="canvas" class="emscripten" oncontextmenu="event.preventDefault()" tabindex="-1"></canvas>
+            <div class="loading" id="loading">
+                <div class="loading-spinner"></div>
+                <div class="loading-text">Loading Game...</div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <div class="control-item">
+                <span class="key">←</span>
+                <span class="key">→</span>
+                <span class="action">移动</span>
+            </div>
+            <div class="control-item">
+                <span class="key">↑</span>
+                <span class="action">旋转</span>
+            </div>
+            <div class="control-item">
+                <span class="key">↓</span>
+                <span class="action">加速</span>
+            </div>
+            <div class="control-item">
+                <span class="key">SPACE</span>
+                <span class="action">硬降</span>
+            </div>
+            <div class="control-item">
+                <span class="key">P</span>
+                <span class="action">暂停</span>
+            </div>
+            <div class="control-item">
+                <span class="key">R</span>
+                <span class="action">重新开始</span>
+            </div>
+        </div>
+        
+        <div class="footer">
+            C++ / SDL2 / WebAssembly • 
+            <a href="https://github.com" target="_blank">GitHub</a>
+        </div>
+    </div>
+    
+    <script type='text/javascript'>
+        var Module = {
+            preRun: [],
+            postRun: [function() {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('canvas').focus();
+            }],
+            print: function(text) {
+                console.log(text);
+            },
+            printErr: function(text) {
+                console.error(text);
+            },
+            canvas: (function() {
+                var canvas = document.getElementById('canvas');
+                canvas.addEventListener("webglcontextlost", function(e) { 
+                    alert('WebGL context lost. Reload the page.'); 
+                    e.preventDefault(); 
+                }, false);
+                return canvas;
+            })(),
+            setStatus: function(text) {
+                if (text) {
+                    document.querySelector('.loading-text').textContent = text;
+                }
+            },
+            totalDependencies: 0,
+            monitorRunDependencies: function(left) {
+                this.totalDependencies = Math.max(this.totalDependencies, left);
+                if (left) {
+                    Module.setStatus('Loading... (' + (this.totalDependencies-left) + '/' + this.totalDependencies + ')');
+                }
+            }
+        };
+        
+        Module.setStatus('Downloading...');
+        
+        window.onerror = function(event) {
+            Module.setStatus('Error occurred!');
+        };
+        
+        // 确保canvas获取焦点以接收键盘输入
+        document.addEventListener('DOMContentLoaded', function() {
+            var canvas = document.getElementById('canvas');
+            canvas.addEventListener('click', function() {
+                canvas.focus();
+            });
+        });
+    </script>
+    {{{ SCRIPT }}}
+</body>
+</html>

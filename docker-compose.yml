@@ -1,0 +1,24 @@
+services:
+  # 俄罗斯方块游戏 - WebAssembly 版本
+  tetris-game:
+    build:
+      context: ./tetris-game
+      dockerfile: Dockerfile
+      platforms:
+        - linux/amd64
+        - linux/arm64
+    container_name: tetris-game
+    ports:
+      - "8083:80"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+networks:
+  default:
+    name: tetris-network
+    driver: bridge

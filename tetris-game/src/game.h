@@ -64,6 +64,7 @@ private:
     Board board_;
     Tetromino currentPiece_;
     Tetromino nextPiece_;
+    Tetromino nextPiece2_;
     
     // 计时器
     Uint32 lastDropTime_;

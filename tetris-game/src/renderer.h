@@ -65,7 +65,7 @@ public:
     void renderTetromino(const Tetromino& piece, int offsetX, int offsetY, int cellSize, bool isGhost = false);
     void renderCurrentPiece(const Tetromino& piece);
     void renderGhostPiece(const Tetromino& piece, const Board& board);
-    void renderPreview(const Tetromino& nextPiece);
+    void renderPreview(const Tetromino& nextPiece, const Tetromino& nextPiece2);
     
     // UI 渲染
     void renderUI(int score, int level, int lines, const char* difficultyName);

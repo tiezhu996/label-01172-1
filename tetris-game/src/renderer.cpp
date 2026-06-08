@@ -330,23 +330,32 @@ void Renderer::renderGhostPiece(const Tetromino& piece, const Board& board) {
     }
 }
 
-void Renderer::renderPreview(const Tetromino& nextPiece) {
+void Renderer::renderPreview(const Tetromino& nextPiece, const Tetromino& nextPiece2) {
     const auto& cfg = CONFIG;
-    
-    // 标题
+
     renderTextShadow("NEXT", cfg.sidebarX + cfg.previewSize / 2, cfg.previewY - 25,
                      COLOR_TEXT, true, 16);
-    
-    // 预览区背景
+
     drawRectWithBorder(cfg.sidebarX - 2, cfg.previewY - 2,
                        cfg.previewSize + 4, cfg.previewSize + 4,
                        COLOR_BOARD_BG, COLOR_BORDER, 2);
-    
-    // 渲染下一个方块
+
     int offsetX = cfg.sidebarX + (cfg.previewSize - 4 * cfg.previewCellSize) / 2;
     int offsetY = cfg.previewY + (cfg.previewSize - 4 * cfg.previewCellSize) / 2;
-    
+
     renderTetromino(nextPiece, offsetX, offsetY, cfg.previewCellSize);
+
+    renderTextShadow("NEXT+1", cfg.sidebarX + cfg.previewSize / 2, cfg.preview2Y - 25,
+                     COLOR_TEXT, true, 16);
+
+    drawRectWithBorder(cfg.sidebarX - 2, cfg.preview2Y - 2,
+                       cfg.previewSize + 4, cfg.previewSize + 4,
+                       COLOR_BOARD_BG, COLOR_BORDER, 2);
+
+    int offsetX2 = cfg.sidebarX + (cfg.previewSize - 4 * cfg.previewCellSize) / 2;
+    int offsetY2 = cfg.preview2Y + (cfg.previewSize - 4 * cfg.previewCellSize) / 2;
+
+    renderTetromino(nextPiece2, offsetX2, offsetY2, cfg.previewCellSize);
 }
 
 void Renderer::renderUI(int score, int level, int lines, const char* difficultyName) {

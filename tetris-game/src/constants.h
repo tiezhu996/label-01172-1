@@ -17,9 +17,10 @@ constexpr int BOARD_OFFSET_Y = 80;
 // 侧边栏位置
 constexpr int SIDEBAR_X = 350;
 constexpr int PREVIEW_Y = 100;
-constexpr int SCORE_Y = 280;
-constexpr int LEVEL_Y = 380;
-constexpr int LINES_Y = 480;
+constexpr int PREVIEW2_Y = 260;
+constexpr int SCORE_Y = 400;
+constexpr int LEVEL_Y = 480;
+constexpr int LINES_Y = 560;
 
 // 预览区尺寸
 constexpr int PREVIEW_SIZE = 120;
